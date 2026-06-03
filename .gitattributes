@@ -1,0 +1,10 @@
+# Force UTF-8 text and LF line endings (avoid UTF-16 on Linux)
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.rego text eol=lf
+*.conf text eol=lf
+.env.example text eol=lf

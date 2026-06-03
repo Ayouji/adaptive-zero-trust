@@ -1,0 +1,79 @@
+{
+  "realm": "aztsl",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "roles": {
+    "realm": [
+      {"name": "employee", "description": "Standard employee"},
+      {"name": "contractor", "description": "External contractor"},
+      {"name": "admin", "description": "System administrator"}
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "aztsl-gateway",
+      "name": "AZTSL Gateway",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "aztsl-gateway-secret-dev",
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true,
+      "serviceAccountsEnabled": true,
+      "redirectUris": ["http://localhost/*"],
+      "webOrigins": ["http://localhost"],
+      "protocol": "openid-connect",
+      "fullScopeAllowed": true,
+      "defaultClientScopes": ["web-origins", "acr", "profile", "roles", "email"],
+      "optionalClientScopes": ["address", "phone", "offline_access", "microprofile-jwt"]
+    },
+    {
+      "clientId": "aztsl-admin-console",
+      "name": "AZTSL Admin Console",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": false,
+      "standardFlowEnabled": true,
+      "redirectUris": ["http://localhost:3000/*"],
+      "webOrigins": ["http://localhost:3000"],
+      "protocol": "openid-connect"
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Martin",
+      "email": "alice@aztsl.local",
+      "credentials": [{"type": "password", "value": "alice123", "temporary": false}],
+      "realmRoles": ["employee"]
+    },
+    {
+      "username": "bob",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Chen",
+      "email": "bob@aztsl.local",
+      "credentials": [{"type": "password", "value": "bob123", "temporary": false}],
+      "realmRoles": ["contractor"]
+    },
+    {
+      "username": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "User",
+      "email": "admin@aztsl.local",
+      "credentials": [{"type": "password", "value": "admin123", "temporary": false}],
+      "realmRoles": ["admin", "employee"]
+    }
+  ]
+}
