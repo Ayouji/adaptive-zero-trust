@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aztsl-control
+  labels:
+    app.kubernetes.io/part-of: aztsl
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aztsl-edge
+  labels:
+    app.kubernetes.io/part-of: aztsl
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aztsl-apps
+  labels:
+    app.kubernetes.io/part-of: aztsl
