@@ -2,6 +2,10 @@ package aztsl
 
 import rego.v1
 
+default allow := false
+default deny := false
+default step_up_mfa := false
+default restrict := false
 default decision := {
     "allow": false,
     "deny": true,
