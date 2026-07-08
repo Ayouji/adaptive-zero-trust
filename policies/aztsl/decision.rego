@@ -22,11 +22,8 @@ decision := result if {
     }
 }
 
-matched_policies := policies if {
-    policies := array.concat(
-        authentication_policies,
-        array.concat(role_policies, array.concat(risk_policies, resource_policies)),
-    )
+matched_policies := [p | some p in policies] if {
+    policies := authentication_policies | role_policies | risk_policies | resource_policies
     count(policies) > 0
 }
 
