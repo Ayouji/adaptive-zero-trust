@@ -6,6 +6,13 @@ default allow := false
 default deny := false
 default step_up_mfa := false
 default restrict := false
+
+default authentication_policies := set()
+default role_policies := set()
+default risk_policies := set()
+default resource_policies := set()
+default obligations := set()
+
 default decision := {
     "allow": false,
     "deny": true,
