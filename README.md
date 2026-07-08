@@ -44,3 +44,8 @@ curl -H "Authorization: Bearer <token>" http://localhost/hr/employees
 - GET /ready - readiness
 - GET /auth/verify - gateway auth_request
 - POST /decision/evaluate - full pipeline test
+
+
+ssh-keygen -t rsa -b 4096 -f ~/.ssh/github_actions -N ""
+cat ~/.ssh/github_actions.pub >> ~/.ssh/authorized_keys
+cat ~/.ssh/github_actions
