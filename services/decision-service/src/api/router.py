@@ -85,18 +85,23 @@ async def auth_verify(request: Request):
     # Persist to Postgres in background
     import asyncio
     from src.repositories.audit_log import AuditLogRepository
-    asyncio.create_task(AuditLogRepository.create_log(
-        trace_id=trace_id,
-        identity=identity,
-        request_context=request_context,
-        trust_score=trust_context.trust_score,
-        risk_score=risk_score,
-        confidence_score=trust_context.confidence_score,
-        decision=decision_result,
-        applied_policy=applied_policy,
-        latency_ms=latency_ms,
-        raw_context=trust_context.model_dump()
-    ))
+    from src.connectors.opensearch_client import opensearch_client
+    
+    log_data = {
+        "trace_id": trace_id,
+        "identity": identity,
+        "request_context": request_context,
+        "trust_score": trust_context.trust_score,
+        "risk_score": risk_score,
+        "confidence_score": trust_context.confidence_score,
+        "decision": decision_result,
+        "applied_policy": applied_policy,
+        "latency_ms": latency_ms,
+        "raw_context": trust_context.model_dump()
+    }
+    
+    asyncio.create_task(AuditLogRepository.create_log(**log_data))
+    asyncio.create_task(opensearch_client.index_decision(log_data))
     
     if decision.get("allow"):
         return Response(status_code=200, headers=headers)
