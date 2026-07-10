@@ -26,7 +26,9 @@ class IdentityAnalyzer(BaseAnalyzer):
             # In a real setup, Keycloak keys would be fetched and verified
             parts = token.split(".")
             if len(parts) == 3:
-                payload = json.loads(base64.burlsafe_b64decode(parts[1] + "==").decode("utf-8"))
+                payload_b64 = parts[1]
+                payload_b64 += "=" * ((4 - len(payload_b64) % 4) % 4)
+                payload = json.loads(base64.urlsafe_b64decode(payload_b64).decode("utf-8"))
                 result["authenticated"] = True
                 
                 # Extract role (Realm roles in Keycloak)
