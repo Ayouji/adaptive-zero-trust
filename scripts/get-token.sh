@@ -13,7 +13,7 @@ TOKEN=$(curl -s -X POST "$KEYCLOAK_URL/realms/$REALM/protocol/openid-connect/tok
   -d "client_id=$CLIENT_ID" \
   -d "client_secret=$CLIENT_SECRET" \
   -d "username=$USERNAME" \
-  -d "password=$PASSWORD" | python -c "import sys,json; print(json.load(sys.stdin)['access_token'])")
+  -d "password=$PASSWORD" | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])")
 
 echo "Access Token:"
 echo "$TOKEN"
