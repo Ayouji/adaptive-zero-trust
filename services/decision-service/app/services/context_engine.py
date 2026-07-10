@@ -22,9 +22,20 @@ PRIVATE_IP_RANGES = (
 )
 
 
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.services.device_engine import DeviceEngine
+from app.services.behavior_engine import BehaviorEngine
+from app.services.geo_engine import GeoEngine
+
 class ContextEngine:
-    def build(
+    def __init__(self):
+        self.device_engine = DeviceEngine()
+        self.behavior_engine = BehaviorEngine()
+        self.geo_engine = GeoEngine()
+
+    async def build(
         self,
+        db: AsyncSession,
         auth: AuthContext,
         source_ip: str,
         user_agent: str | None,
@@ -34,10 +45,19 @@ class ContextEngine:
         device_fingerprint: str | None = None,
     ) -> ContextEnvelope:
         now = datetime.now(timezone.utc)
-        device = self._parse_device(user_agent, device_fingerprint)
+        
+        # Async tasks could be gathered here, but we'll await sequentially for clarity/DB session safety
+        device = await self.device_engine.analyze(db, auth.user_id, user_agent, device_fingerprint)
         network = self._parse_network(source_ip)
         temporal = self._parse_temporal(now)
         resource = self._parse_resource(path, method, host)
+        
+        behavioral_hints = await self.behavior_engine.analyze(db, auth.user_id, source_ip, auth.authenticated)
+        # add temporal hints
+        if auth.username and network.geo_country == "UNKNOWN":
+            behavioral_hints["unknown_geo"] = True
+        if not temporal.is_business_hours:
+            behavioral_hints["off_hours_access"] = True
 
         return ContextEnvelope(
             auth=auth,
@@ -45,50 +65,18 @@ class ContextEngine:
             network=network,
             temporal=temporal,
             resource=resource,
-            behavioral=self._behavioral_hints(auth, network, temporal),
-        )
-
-    def _parse_device(self, user_agent: str | None, fingerprint: str | None) -> DeviceContext:
-        ua = user_agent or ""
-        os_name = "unknown"
-        browser = "unknown"
-
-        if "Windows" in ua:
-            os_name = "Windows"
-        elif "Mac OS" in ua or "Macintosh" in ua:
-            os_name = "macOS"
-        elif "Linux" in ua:
-            os_name = "Linux"
-        elif "Android" in ua:
-            os_name = "Android"
-        elif "iPhone" in ua or "iPad" in ua:
-            os_name = "iOS"
-
-        if "Chrome" in ua and "Edg" not in ua:
-            browser = "Chrome"
-        elif "Firefox" in ua:
-            browser = "Firefox"
-        elif "Safari" in ua and "Chrome" not in ua:
-            browser = "Safari"
-        elif "Edg" in ua:
-            browser = "Edge"
-
-        return DeviceContext(
-            user_agent=user_agent,
-            fingerprint=fingerprint,
-            compliant=bool(user_agent),
-            os=os_name,
-            browser=browser,
+            behavioral=behavioral_hints,
         )
 
     def _parse_network(self, source_ip: str) -> NetworkContext:
-        is_private = any(pattern.match(source_ip) for pattern in PRIVATE_IP_RANGES)
+        geo = self.geo_engine.analyze(source_ip)
         return NetworkContext(
             source_ip=source_ip,
-            geo_country="LOCAL" if is_private else "UNKNOWN",
-            geo_city="LOCAL" if is_private else None,
-            is_vpn=False,
-            is_tor=False,
+            geo_country=geo["country"],
+            geo_city=geo["city"],
+            asn=geo["asn"],
+            is_vpn=geo["is_vpn"],
+            is_tor=geo["is_tor"],
         )
 
     def _parse_temporal(self, now: datetime) -> TemporalContext:

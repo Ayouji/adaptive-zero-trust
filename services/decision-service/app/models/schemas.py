@@ -6,9 +6,10 @@ from pydantic import BaseModel, Field
 
 class DecisionAction(str, Enum):
     ALLOW = "ALLOW"
-    RESTRICT = "RESTRICT"
-    BLOCK = "BLOCK"
-    STEP_UP_MFA = "STEP_UP_MFA"
+    DENY = "DENY"
+    REQUIRE_MFA = "REQUIRE_MFA"
+    READ_ONLY = "READ_ONLY"
+    ALLOW_WITH_MONITORING = "ALLOW_WITH_MONITORING"
 
 
 class AuthContext(BaseModel):
@@ -63,7 +64,13 @@ class ContextEnvelope(BaseModel):
 
 
 class RiskAssessment(BaseModel):
-    score: int = Field(ge=0, le=100)
+    score: int = Field(ge=0, le=100) # Overall Risk Score
+    trust_score: int = Field(ge=0, le=100, default=0)
+    confidence_score: int = Field(ge=0, le=100, default=100)
+    device_score: int = Field(ge=0, le=100, default=0)
+    behavior_score: int = Field(ge=0, le=100, default=0)
+    geo_score: int = Field(ge=0, le=100, default=0)
+    historical_score: int = Field(ge=0, le=100, default=0)
     tier: str
     factors: list[dict[str, Any]] = Field(default_factory=list)
     ml_score: float | None = None
@@ -71,8 +78,9 @@ class RiskAssessment(BaseModel):
 
 class PolicyResult(BaseModel):
     allow: bool = False
-    step_up_mfa: bool = False
-    restrict: bool = False
+    require_mfa: bool = False
+    read_only: bool = False
+    allow_with_monitoring: bool = False
     deny: bool = False
     matched_policies: list[str] = Field(default_factory=list)
     obligations: list[str] = Field(default_factory=list)
@@ -88,6 +96,7 @@ class AccessDecision(BaseModel):
     trace_id: str
     reason: str | None = None
     context: ContextEnvelope | None = None
+    explainability: dict[str, Any] | None = None
 
 
 class EvaluateRequest(BaseModel):

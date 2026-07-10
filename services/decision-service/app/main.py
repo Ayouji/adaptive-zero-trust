@@ -106,22 +106,27 @@ async def auth_verify(request: Request):
 
     if decision.decision == DecisionAction.ALLOW:
         return Response(status_code=200, headers=_decision_headers(decision))
-    if decision.decision == DecisionAction.RESTRICT:
+    if decision.decision == DecisionAction.ALLOW_WITH_MONITORING:
+        return Response(
+            status_code=200, 
+            headers={**_decision_headers(decision), "X-AZTSL-Monitoring": "true"}
+        )
+    if decision.decision == DecisionAction.READ_ONLY:
         return Response(
             status_code=200,
             headers={**_decision_headers(decision), "X-AZTSL-Restrict": "true"},
         )
-    if decision.decision == DecisionAction.STEP_UP_MFA:
+    if decision.decision == DecisionAction.REQUIRE_MFA:
         return JSONResponse(
             status_code=401,
             content={"error": "step_up_mfa_required", "trace_id": decision.trace_id},
-            headers={"X-AZTSL-Decision": "STEP_UP_MFA"},
+            headers={"X-AZTSL-Decision": "REQUIRE_MFA"},
         )
 
     return JSONResponse(
         status_code=403,
         content={"error": "access_denied", "trace_id": decision.trace_id},
-        headers={"X-AZTSL-Decision": "BLOCK"},
+        headers={"X-AZTSL-Decision": "DENY"},
     )
 
 

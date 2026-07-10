@@ -7,3 +7,7 @@ python-jose[cryptography]==3.3.0
 redis==5.0.2
 structlog==24.1.0
 prometheus-client==0.20.0
+sqlalchemy[asyncio]>=2.0.29
+asyncpg>=0.29.0
+alembic>=1.13.1
+opensearch-py[async]>=2.5.0
