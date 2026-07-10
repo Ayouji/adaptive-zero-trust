@@ -164,5 +164,5 @@ obligations contains "log_all" if {
 }
 
 obligations contains "limit_methods:GET,HEAD" if {
-    restrict
+    read_only
 }
