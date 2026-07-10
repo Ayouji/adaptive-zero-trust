@@ -1,0 +1,23 @@
+{
+  "title": "System Overview",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Total Requests",
+      "targets": [
+        {
+          "expr": "sum(aztsl_requests_total)"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Decision Latency (seconds)",
+      "targets": [
+        {
+          "expr": "rate(aztsl_decision_latency_seconds_sum[1m]) / rate(aztsl_decision_latency_seconds_count[1m])"
+        }
+      ]
+    }
+  ]
+}
