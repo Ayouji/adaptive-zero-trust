@@ -4,15 +4,17 @@ import rego.v1
 
 default allow := false
 default deny := false
-default step_up_mfa := false
-default restrict := false
+default require_mfa := false
+default read_only := false
+default allow_with_monitoring := false
 
 
 default decision := {
     "allow": false,
     "deny": true,
-    "step_up_mfa": false,
-    "restrict": false,
+    "require_mfa": false,
+    "read_only": false,
+    "allow_with_monitoring": false,
     "matched_policies": ["deny_by_default"],
     "obligations": ["log_all"],
 }
@@ -21,8 +23,9 @@ decision := result if {
     result := {
         "allow": allow,
         "deny": deny,
-        "step_up_mfa": step_up_mfa,
-        "restrict": restrict,
+        "require_mfa": require_mfa,
+        "read_only": read_only,
+        "allow_with_monitoring": allow_with_monitoring,
         "matched_policies": matched_policies,
         "obligations": obligations,
     }
@@ -115,26 +118,36 @@ deny if {
     "require_mfa" in matched_policies
 }
 
-step_up_mfa if {
+require_mfa if {
     "high_risk_step_up" in matched_policies
     not deny
 }
 
-restrict if {
+read_only if {
     "medium_risk_restrict_write" in matched_policies
     not deny
-    not step_up_mfa
+    not require_mfa
 }
 
-restrict if {
+read_only if {
     "contractor_write_denied" in matched_policies
     not deny
+}
+
+allow_with_monitoring if {
+    input.risk.score >= 26
+    input.risk.score < 51
+    input.auth.authenticated
+    not deny
+    not require_mfa
+    not read_only
 }
 
 allow if {
     input.auth.authenticated
     not deny
-    not step_up_mfa
+    not require_mfa
+    not read_only
 }
 
 allow if {
