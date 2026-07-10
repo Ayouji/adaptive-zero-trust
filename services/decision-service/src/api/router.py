@@ -1,15 +1,19 @@
-from fastapi import APIRouter, Request, HTTPException, Response
+from fastapi import APIRouter, Request, Response
 from typing import Dict, Any
+import time
+import uuid
+import asyncio
+
 from src.pipeline.orchestrator import PipelineOrchestrator
 from src.connectors.opa_client import OPAPolicyService
+from src.core.logger import get_logger
+from src.core.metrics import REQUESTS_TOTAL, DECISION_LATENCY, TRUST_SCORE_GAUGE, RISK_SCORE_GAUGE, CONFIDENCE_SCORE_GAUGE
+from src.repositories.audit_log import AuditLogRepository
+from src.connectors.opensearch_client import opensearch_client
 
 router = APIRouter()
 orchestrator = PipelineOrchestrator()
 opa_service = OPAPolicyService()
-
-from src.core.logger import get_logger
-import time
-
 logger = get_logger("aztsl.decision")
 
 @router.api_route("/auth/verify", methods=["GET", "POST", "PUT", "DELETE"])
@@ -34,7 +38,6 @@ async def auth_verify(request: Request):
     trust_context = await orchestrator.execute(request_context)
     decision = await opa_service.evaluate(trust_context)
     
-    import uuid
     trace_id = str(uuid.uuid4())
     
     identity = trust_context.identity
@@ -58,7 +61,6 @@ async def auth_verify(request: Request):
     latency_ms = round(latency_seconds * 1000, 2)
     
     # Update Prometheus Metrics
-    from src.core.metrics import REQUESTS_TOTAL, DECISION_LATENCY, TRUST_SCORE_GAUGE, RISK_SCORE_GAUGE, CONFIDENCE_SCORE_GAUGE
     REQUESTS_TOTAL.labels(decision=decision_result, resource=request_context["uri"]).inc()
     DECISION_LATENCY.observe(latency_seconds)
     TRUST_SCORE_GAUGE.set(trust_context.trust_score)
@@ -83,10 +85,6 @@ async def auth_verify(request: Request):
     )
     
     # Persist to Postgres in background
-    import asyncio
-    from src.repositories.audit_log import AuditLogRepository
-    from src.connectors.opensearch_client import opensearch_client
-    
     log_data = {
         "trace_id": trace_id,
         "identity": identity,
