@@ -4,7 +4,6 @@ from contextlib import asynccontextmanager
 from src.api.router import router
 from src.core.logger import setup_logger, get_logger
 from src.repositories.audit_log import AuditLogRepository
-from src.connectors.opensearch_client import opensearch_client
 
 # Initialize structured logging
 setup_logger()
@@ -13,9 +12,8 @@ logger = get_logger("aztsl.main")
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup
-    logger.info("application_startup", message="Initializing Database and OpenSearch...")
+    logger.info("application_startup", message="Initializing Database...")
     await AuditLogRepository.init_db()
-    await opensearch_client.init_index()
     yield
     # Shutdown
     logger.info("application_shutdown", message="Shutting down...")
