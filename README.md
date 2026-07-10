@@ -46,6 +46,9 @@ curl -H "Authorization: Bearer <token>" http://localhost/hr/employees
 - POST /decision/evaluate - full pipeline test
 
 
+sudo apt-get update && sudo apt-get install -y docker.io docker-compose-v2 && sudo usermod -aG docker ubuntu && sudo systemctl enable --now docker
+
+
 ssh-keygen -t rsa -b 4096 -f ~/.ssh/github_actions -N ""
 cat ~/.ssh/github_actions.pub >> ~/.ssh/authorized_keys
 cat ~/.ssh/github_actions
