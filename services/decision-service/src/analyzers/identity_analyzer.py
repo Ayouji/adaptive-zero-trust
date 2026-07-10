@@ -12,7 +12,11 @@ class IdentityAnalyzer(BaseAnalyzer):
         auth_header = request_context.get("auth_header")
         result = {
             "authenticated": False,
+            "user_id": None,
+            "username": "guest",
+            "email": None,
             "role": "guest",
+            "roles": [],
             "mfa": False,
             "score": 0.0 # Base score for identity
         }
@@ -31,9 +35,15 @@ class IdentityAnalyzer(BaseAnalyzer):
                 payload = json.loads(base64.urlsafe_b64decode(payload_b64).decode("utf-8"))
                 result["authenticated"] = True
                 
+                # Extract detailed identity
+                result["user_id"] = payload.get("sub")
+                result["username"] = payload.get("preferred_username", "unknown")
+                result["email"] = payload.get("email")
+                
                 # Extract role (Realm roles in Keycloak)
                 realm_access = payload.get("realm_access", {})
                 roles = realm_access.get("roles", [])
+                result["roles"] = roles
                 
                 if "admin" in roles:
                     result["role"] = "admin"
