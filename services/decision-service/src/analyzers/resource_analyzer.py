@@ -19,10 +19,10 @@ class ResourceAnalyzer(BaseAnalyzer):
             result["classification"] = "CRITICAL"
             result["score"] = 20.0 # Requires high overall trust to access
         elif uri.startswith("/hr"):
-            result["classification"] = "CONFIDENTIAL"
+            result["classification"] = "INTERNAL"
             result["score"] = 50.0
         elif uri.startswith("/internal"):
-            result["classification"] = "INTERNAL"
+            result["classification"] = "PUBLIC"
             result["score"] = 80.0
             
         return result
