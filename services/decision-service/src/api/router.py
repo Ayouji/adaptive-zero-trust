@@ -7,18 +7,16 @@ router = APIRouter()
 orchestrator = PipelineOrchestrator()
 opa_service = OPAPolicyService()
 
-@router.post("/evaluate")
-async def evaluate_request(request: Request):
+@router.api_route("/auth/verify", methods=["GET", "POST", "PUT", "DELETE"])
+async def auth_verify(request: Request):
     """
-    Main evaluation endpoint for the Adaptive Trust Engine.
-    Receives request context, calculates trust, and calls OPA.
+    Endpoint for Nginx auth_request.
     """
     try:
         body = await request.json()
     except Exception:
         body = {}
         
-    # Build initial context from Gateway headers or body
     request_context = {
         "uri": request.headers.get("X-Original-URI", body.get("path", "/")),
         "method": request.headers.get("X-Original-Method", request.method),
@@ -26,13 +24,9 @@ async def evaluate_request(request: Request):
         "auth_header": request.headers.get("Authorization", body.get("authorization", ""))
     }
     
-    # Run the pipeline
     trust_context = await orchestrator.execute(request_context)
-    
-    # Evaluate policy using OPA
     decision = await opa_service.evaluate(trust_context)
     
-    # Determine appropriate HTTP response
     headers = {
         "X-AZTSL-Decision": "ALLOW" if decision.get("allow") else "DENY",
         "X-AZTSL-Trust-Score": str(trust_context.trust_score)
@@ -45,3 +39,8 @@ async def evaluate_request(request: Request):
         return Response(status_code=401, headers=headers, content='{"error": "step_up_mfa_required"}')
     else:
         return Response(status_code=403, headers=headers, content='{"error": "access_denied"}')
+
+@router.post("/evaluate")
+async def evaluate_request(request: Request):
+    return await auth_verify(request)
+
