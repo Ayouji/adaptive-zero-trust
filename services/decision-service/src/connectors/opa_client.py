@@ -42,7 +42,7 @@ class OPAPolicyService:
         
         try:
             async with httpx.AsyncClient() as client:
-                response = await client.post(settings.OPA_URL, json=payload, timeout=2.0)
+                response = await client.post(settings.opa_decision_url, json=payload, timeout=2.0)
                 response.raise_for_status()
                 
                 result = response.json().get("result", {})
