@@ -4,6 +4,10 @@ class Settings(BaseSettings):
     ENVIRONMENT: str = "production" # development, testing, production
     OPA_URL: str = "http://opa:8181"
     DATABASE_URL: str = "postgresql+asyncpg://aztsl:aztsl_dev_password@postgres:5432/aztsl"
+    OPENSEARCH_URL: str = "http://opensearch:9200"
+    OPENSEARCH_INDEX: str = "adaptive-trust-decisions"
+    OPENSEARCH_USERNAME: str = ""
+    OPENSEARCH_PASSWORD: str = ""
     LOG_LEVEL: str = "INFO"
     
     @property
