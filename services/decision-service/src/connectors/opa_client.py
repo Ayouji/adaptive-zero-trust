@@ -15,10 +15,30 @@ class OPAPolicyService:
     async def evaluate(self, trust_context: TrustContext) -> Dict[str, Any]:
         """
         Calls OPA and returns the evaluation response.
+        Maps the new TrustContext to the old OPA schema.
         """
+        # Map V1 MVP TrustContext to Legacy OPA Schema
         payload = {
-            "input": trust_context.model_dump()
+            "input": {
+                "auth": {
+                    "authenticated": trust_context.identity.get("authenticated", False),
+                    "roles": [trust_context.identity.get("role", "guest")],
+                    "mfa_verified": trust_context.identity.get("mfa", False)
+                },
+                "resource": {
+                    "path": trust_context.resource.get("uri", "/"),
+                    "method": "GET", # Default for now or passed from upstream
+                    "sensitivity": trust_context.resource.get("classification", "PUBLIC")
+                },
+                "risk": {
+                    # OPA expects a 'risk score' (0-100, where 100 is bad). 
+                    # Our Trust Score is 0-100 where 100 is good.
+                    # So Risk = 100 - Trust Score
+                    "score": 100 - trust_context.trust_score
+                }
+            }
         }
+
         
         try:
             async with httpx.AsyncClient() as client:
