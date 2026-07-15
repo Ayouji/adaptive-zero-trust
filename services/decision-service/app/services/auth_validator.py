@@ -69,3 +69,6 @@ class AuthValidator:
         except JWTError as exc:
             logger.warning("auth.jwt_validation_failed", error=str(exc))
             return AuthContext(authenticated=False)
+        except Exception as exc:
+            logger.error("auth.keycloak_unreachable", error=str(exc))
+            return AuthContext(authenticated=False)
