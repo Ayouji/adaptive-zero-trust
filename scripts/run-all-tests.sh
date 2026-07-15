@@ -100,13 +100,13 @@ run_test() {
     local status="FAIL"
     if echo "$decision" | grep -Eq "^($expected_decision)$"; then
         status="PASS"
-        ((PASSED++))
+        PASSED=$((PASSED + 1))
         echo -e "\e[1;32mSTATUS: PASS\e[0m\n"
     else
-        ((FAILED++))
+        FAILED=$((FAILED + 1))
         echo -e "\e[1;31mSTATUS: FAIL (Expected $expected_decision, Got $decision)\e[0m\n"
     fi
-    ((TOTAL++))
+    TOTAL=$((TOTAL + 1))
     
     # Append to markdown report
     echo "| $name | \`$expected_decision\` | \`$decision\` | $status |" >> "$REPORT_FILE"
