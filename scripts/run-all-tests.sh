@@ -3,7 +3,7 @@
 # Adaptive Zero Trust Security Layer - E2E Validation Suite
 # This script executes 10 test scenarios to validate the decision engine logic.
 
-set -e
+set -o pipefail
 
 # Configuration
 API_URL="http://localhost:8000/decision/evaluate"
@@ -98,13 +98,13 @@ run_test() {
     
     # Evaluate Pass/Fail (Supports Regex for expected like "REQUIRE_MFA|ALLOW_WITH_MONITORING")
     local status="FAIL"
-    if echo "$decision" | grep -Eq "^($expected_decision)$"; then
+    if echo "$decision" | grep -Eq "^($expected_decision)$" 2>/dev/null; then
         status="PASS"
         PASSED=$((PASSED + 1))
         echo -e "\e[1;32mSTATUS: PASS\e[0m\n"
     else
         FAILED=$((FAILED + 1))
-        echo -e "\e[1;31mSTATUS: FAIL (Expected $expected_decision, Got $decision)\e[0m\n"
+        echo -e "\e[1;31mSTATUS: FAIL (Expected: $expected_decision | Got: $decision)\e[0m\n"
     fi
     TOTAL=$((TOTAL + 1))
     
