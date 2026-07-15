@@ -47,8 +47,7 @@ class AuthValidator:
                 public_key,
                 algorithms=[header.get("alg", "RS256")],
                 audience=settings.keycloak_client_id,
-                issuer=settings.keycloak_issuer,
-                options={"verify_aud": False},
+                options={"verify_aud": False, "verify_iss": False},
             )
 
             realm_access = claims.get("realm_access", {})
