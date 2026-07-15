@@ -10,6 +10,9 @@ class Settings(BaseSettings):
 
     opa_url: str = "http://opa:8181"
     redis_url: str = "redis://redis:6379/0"
+    database_url: str = "postgresql+asyncpg://aztsl:aztsl_secure_password@postgres:5432/aztsl"
+    opensearch_url: str = "http://opensearch:9200"
+    opensearch_index: str = "adaptive-trust-decisions"
 
     log_level: str = "INFO"
     decision_cache_ttl_seconds: int = 60
