@@ -3,7 +3,7 @@
 # Adaptive Zero Trust Security Layer - E2E Validation Suite
 # This script executes 10 test scenarios to validate the decision engine logic.
 
-set -eo pipefail
+set -o pipefail
 
 # Configuration
 API_URL="http://localhost:8000/decision/evaluate"
