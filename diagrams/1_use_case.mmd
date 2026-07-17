@@ -1,0 +1,21 @@
+flowchart LR
+    Emp((Employé\nLégitime))
+    Adm((Administrateur))
+    Att((Attaquant /\nExterne))
+
+    subgraph AZTSL [Adaptive Zero Trust Security Layer]
+        UC_Access([Accéder à l'API Métier])
+        UC_Auth([Valider l'identité JWT])
+        UC_Risk([Évaluer le risque contextuel])
+        UC_Policy([Évaluer les politiques OPA])
+        UC_Audit([Tracer la décision Audit])
+    end
+
+    Emp --> UC_Access
+    Adm --> UC_Access
+    Att -.->|Tente d'accéder| UC_Access
+
+    UC_Access -->|include| UC_Auth
+    UC_Access -->|include| UC_Risk
+    UC_Access -->|include| UC_Policy
+    UC_Access -->|include| UC_Audit

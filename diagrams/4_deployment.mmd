@@ -1,0 +1,36 @@
+flowchart TD
+    Client((Client Externe))
+    
+    subgraph Edge_Network [Reseau aztsl-edge Public]
+        Nginx[Nginx Gateway\nPort 80]
+        KC[Keycloak\nPort 8080]
+    end
+    
+    subgraph Internal_Network [Reseau aztsl-internal Prive Isole]
+        FastAPI[Decision Service\nPort 8000]
+        OPA[Open Policy Agent\nPort 8181]
+        DB[(PostgreSQL\nPort 5432)]
+        Cache[(Redis\nPort 6379)]
+        OS[(OpenSearch\nPort 9200)]
+    end
+    
+    subgraph Apps_Network [Reseau aztsl-apps Prive]
+        API1[HR API\nPort 3000]
+        API2[Admin App\nPort 3001]
+    end
+
+    Client -->|Requetes HTTP/HTTPS| Nginx
+    Client -->|Authentification OIDC| KC
+    
+    Nginx -.->|Auth Request| FastAPI
+    Nginx ==>|Proxy Pass Valide| API1
+    Nginx ==>|Proxy Pass Valide| API2
+    
+    FastAPI --> OPA
+    FastAPI --> DB
+    FastAPI --> Cache
+    FastAPI --> OS
+    
+    style Internal_Network fill:#ffe6e6,stroke:#ff3333,stroke-width:2px
+    style Apps_Network fill:#e6ffe6,stroke:#33cc33,stroke-width:2px
+    style Edge_Network fill:#e6f2ff,stroke:#3399ff,stroke-width:2px

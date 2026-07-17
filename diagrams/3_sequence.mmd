@@ -1,0 +1,36 @@
+sequenceDiagram
+    participant C as Client (Navigateur)
+    participant N as Nginx Gateway
+    participant DS as Decision Service (FastAPI)
+    participant K as Keycloak
+    participant DB as PostgreSQL
+    participant O as OPA
+    participant API as Backend API (HR)
+
+    C->>N: GET /hr (Header: Authorization Bearer JWT)
+    N->>DS: Sous-requête Interne (/auth/verify)
+    
+    rect rgb(240, 248, 255)
+        note right of DS: Phase 1: Validation Identité
+        DS->>K: Récupération Clé Publique (si non cachée)
+        K-->>DS: JWKS (RSA-256)
+        DS->>DS: Décodage local PyJWT
+    end
+    
+    rect rgb(255, 250, 240)
+        note right of DS: Phase 2: Évaluation Contextuelle & Risque
+        DS->>DB: Récupération Historique & Device Fingerprint
+        DB-->>DS: Données Profil
+        DS->>DS: Calcul du Risk Score & Trust Score
+    end
+    
+    rect rgb(255, 240, 245)
+        note right of DS: Phase 3: Politique OPA
+        DS->>O: POST JSON (Context + Risk)
+        O-->>DS: Décision {"allow": true, "obligations": [...]}
+    end
+    
+    DS-->>N: HTTP 200 OK (Muté avec X-User-Roles, X-Risk-Score)
+    N->>API: Requête originelle transférée (avec Headers enrichis)
+    API-->>N: Données RH
+    N-->>C: Réponse HTTP finale

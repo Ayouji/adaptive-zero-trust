@@ -1,0 +1,29 @@
+flowchart TD
+    subgraph Edge [AZTSL Edge]
+        Nginx[Nginx Gateway\nPEP]
+        Keycloak[Keycloak\nIAM / OIDC]
+    end
+
+    subgraph Internal [AZTSL Internal]
+        Decision[Decision Service\nFastAPI / PDP]
+        OPA[Open Policy Agent\nRego]
+        
+        Postgres[(PostgreSQL)]
+        Redis[(Redis)]
+        OS[(OpenSearch)]
+    end
+
+    subgraph Apps [AZTSL Apps]
+        HR[HR API]
+        Admin[Admin App]
+    end
+
+    Nginx -->|Sous-requête /auth/verify| Decision
+    Nginx -->|Proxy Pass si 200 OK| HR
+    Nginx -->|Proxy Pass si 200 OK| Admin
+
+    Decision -->|Clé Publique RS256| Keycloak
+    Decision -->|JSON Contexte| OPA
+    Decision -->|SQLAlchemy Async| Postgres
+    Decision -->|Lecture/Écriture Cache| Redis
+    Decision -->|Ingestion JSON| OS
