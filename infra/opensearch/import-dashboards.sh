@@ -14,7 +14,7 @@ echo "OpenSearch Dashboards is ready."
 echo "Importing Dashboards and Visualizations..."
 curl -X POST "$OPENSEARCH_DASHBOARDS_URL/api/saved_objects/_import?createNewCopies=true" \
   -H "osd-xsrf: true" \
-  --form file=@$EXPORT_FILE
+  --form file=@"$EXPORT_FILE"
 
 echo ""
 echo "Import completed successfully."
